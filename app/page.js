@@ -1,38 +1,29 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 
 export default function Portfolio() {
   const [scrolled, setScrolled] = useState(false);
+  const [hoveredDesign, setHoveredDesign] = useState(false);
+  const [designColorIndex, setDesignColorIndex] = useState(0);
+  const [hoveredBrands, setHoveredBrands] = useState(false);
+  const [hoveredProducts, setHoveredProducts] = useState(false);
   const [hoveredProject, setHoveredProject] = useState(null);
-  const [activeSkill, setActiveSkill] = useState(null);
-  const [scrollY, setScrollY] = useState(0);
-  const [hoveredRec, setHoveredRec] = useState(null);
-  const [aboutProgress, setAboutProgress] = useState(0);
-  const aboutRef = useRef(null);
+
+  const designColors = ['#4285f4', '#34a853', '#fbbc05', '#ea4335'];
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      setScrollY(window.scrollY);
-      
-      // Track progress through about section
-      if (aboutRef.current) {
-        const rect = aboutRef.current.getBoundingClientRect();
-        const sectionHeight = rect.height;
-        const viewportHeight = window.innerHeight;
-        
-        if (rect.top <= 0 && rect.bottom >= viewportHeight) {
-          const progress = Math.abs(rect.top) / (sectionHeight - viewportHeight);
-          setAboutProgress(Math.min(Math.max(progress, 0), 1));
-        } else if (rect.bottom < viewportHeight) {
-          setAboutProgress(1);
-        } else {
-          setAboutProgress(0);
-        }
-      }
-    };
-    
+    let interval;
+    if (hoveredDesign) {
+      interval = setInterval(() => {
+        setDesignColorIndex(prev => (prev + 1) % designColors.length);
+      }, 250);
+    }
+    return () => clearInterval(interval);
+  }, [hoveredDesign]);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -40,381 +31,403 @@ export default function Portfolio() {
   const projects = [
     {
       id: 1,
-      title: "UX/UI Case Study 01",
-      category: "Product Design",
-      year: "2024",
-      description: "Mobile app redesign focusing on user engagement",
-      image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80"
+      title: "Choose",
+      description: "Mobile app redesign focusing on user engagement and conversion optimization",
+      image: "https://zqylzexzmawtzyugrits.supabase.co/storage/v1/object/public/portfolio-img/choose-thumbnail-1200x1200.jpg",
     },
     {
       id: 2,
-      title: "UX/UI Case Study 02",
-      category: "Product Design",
-      year: "2024",
-      description: "E-commerce platform optimization",
-      image: "https://images.unsplash.com/photo-1618556450994-a6a128ef0d9d?w=800&q=80"
-    },
-    {
-      id: 3,
-      title: "Brand Design",
-      category: "Visual Identity",
-      year: "2023-2024",
-      description: "Comprehensive branding projects and visual systems",
-      image: "https://images.unsplash.com/photo-1626785774625-ddcddc3445e9?w=800&q=80"
+      title: "Sezame",
+      description: "E-commerce platform with streamlined checkout flow",
+      image: "https://zqylzexzmawtzyugrits.supabase.co/storage/v1/object/public/portfolio-img/sezame-thumbnail-1200x1200.jpg",
     }
   ];
 
-  const skills = [
-    { name: "User Research", icon: "🔍" },
-    { name: "Interface Design", icon: "✨" },
-    { name: "Prototyping", icon: "⚡" },
-    { name: "Brand Strategy", icon: "🎯" },
-    { name: "Design Systems", icon: "🔧" },
-    { name: "User Testing", icon: "📊" }
-  ];
-
-  const recommendations = [
-    {
-      name: "Guillaume-Ulrich Chifflot",
-      role: "Creative Director at W Conran Design (ex W&Cie)",
-      text: "I worked with Sheena for more than a year, either on advertising and branding projects, and I must say, as a Creative Director, that she's the kind of creative that really gives hope for our industries. She's passionate and full of ideas, and constantly progresses in her Art Direction skills. She has an open mind and can seize creative opportunities, follow and endure the sometime complex evolution of clients' demand, and when faced with difficulties, she has always kept going, finding new ideas or solutions and worked hand in hand with the account peoples to produce something we could be proud of. She a team player, and bring a very positive and shinny mood to the process. What more can a CD ask ?!",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80",
-      logo: "WC"
-    },
-    {
-      name: "Luc Wise",
-      role: "Founder and CEO: The Good Company, The Good Design",
-      text: "I had the opportunity to work with Sheena on many branding and advertising projects. Sheena is a very talented individual who has an excellent eye and skillset when it comes to design. She always showed proactivity and a sincere, solid passion for all aspects of brand and product design. I will always remember that in our first ever meeting / interview Sheena arrived with not 1 but 2 books of her work. Both were beautifully crafted and presented. This is just one example of her passion, her drive and her desire to do her best to constantly improve and widen her skillset. I warmly recommend Sheena to all professionals looking for talent in the world of design.",
-      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80",
-      logo: "TGC"
-    }
-  ];
-
-  const aboutSteps = [
-    { text: "I believe in design with purpose", scale: 0.2 },
-    { text: "Creating experiences that matter", scale: 0.4 },
-    { text: "Where strategy meets creativity", scale: 0.6 },
-    { text: "Building brands with soul", scale: 0.8 }
-  ];
+  const font = { fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif' };
 
   return (
-    <div className="bg-stone-50 min-h-screen">
-      <style>{`
-        .primrose-blue-duo {
-          background-color: #444ce4;
-          color: #e0ed9a;
-        }
-      `}</style>
+    <div style={{ backgroundColor: '#fafaf8', color: '#1a1a1a', minHeight: '100vh', ...font }}>
       
-      {/* Sticky Navigation */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-stone-50/95 backdrop-blur-sm shadow-sm py-4' : 'bg-transparent py-6'
-      }`}>
-        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-          <div className="flex items-center gap-8">
-            <div className="w-10 h-10 bg-black flex items-center justify-center">
-              <span className="text-white font-light text-xl">SM</span>
-            </div>
-            <div>
-              <h1 className="text-lg font-light tracking-tight">Sheena Maucuer</h1>
-              <p className="text-xs text-stone-600 tracking-wide">Brand & Product Designer</p>
-            </div>
-          </div>
+      {/* Navigation */}
+      <nav 
+        style={{ 
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 50,
+          padding: '20px 40px',
+          backgroundColor: scrolled ? 'rgba(250, 250, 248, 0.9)' : 'transparent',
+          backdropFilter: scrolled ? 'blur(10px)' : 'none',
+          transition: 'all 0.3s ease'
+        }}
+      >
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontSize: '14px', fontWeight: 500 }}>Sheena Maucuer</span>
           <a 
-            href="mailto:sheena@example.com" 
-            className="text-sm tracking-wide hover:text-stone-600 transition-colors"
+            href="mailto:hi.sheenamau@gmail.com" 
+            style={{ fontSize: '14px', color: '#666', textDecoration: 'none' }}
           >
-            sheena@example.com
+            hi.sheenamau@gmail.com
           </a>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="pt-40 pb-32 px-6 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto">
-          <div className="relative">
-            <h2 className="text-6xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-tight mb-8 relative z-10 max-w-5xl">
-              Design that gives brands a spine and products a soul.
-            </h2>
-            {/* Floating Portrait Behind */}
-            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-64 h-80 md:w-80 md:h-96 opacity-30 z-0">
-              <img 
-                src="/api/placeholder/320/400" 
-                alt="Sheena Maucuer"
-                className="w-full h-full object-cover grayscale"
-              />
-            </div>
-          </div>
+      {/* Hero with Background Image */}
+      <section 
+        style={{ 
+          minHeight: '100vh', 
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'center', 
+          padding: '120px 40px 80px',
+          position: 'relative',
+          overflow: 'hidden'
+        }}
+      >
+        {/* Background Image */}
+        <div 
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundImage: 'url(https://zqylzexzmawtzyugrits.supabase.co/storage/v1/object/public/portfolio-img/sheena-img-hover-website.jpg)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            opacity: 0.15,
+            zIndex: 0
+          }}
+        />
+        
+        <div style={{ maxWidth: '900px', textAlign: 'center', position: 'relative', zIndex: 1 }}>
+          
+          {/* Main Headline */}
+          <h1 style={{ 
+            fontSize: 'clamp(32px, 5vw, 56px)', 
+            fontWeight: 400, 
+            lineHeight: 1.3, 
+            marginBottom: '32px',
+            letterSpacing: '-0.02em'
+          }}>
+            <span 
+              style={{ 
+                color: hoveredDesign ? designColors[designColorIndex] : '#999',
+                transition: 'color 0.2s ease',
+                cursor: 'pointer'
+              }}
+              onMouseEnter={() => setHoveredDesign(true)}
+              onMouseLeave={() => { setHoveredDesign(false); setDesignColorIndex(0); }}
+            >
+              Design
+            </span>
+            <span style={{ color: '#999' }}> that gives </span>
+            <span 
+              style={{ 
+                color: '#1a1a1a', 
+                fontWeight: 500,
+                display: 'inline-block',
+                transform: hoveredBrands ? 'translateY(-2px)' : 'translateY(0)',
+                transition: 'transform 0.2s ease',
+                cursor: 'pointer'
+              }}
+              onMouseEnter={() => setHoveredBrands(true)}
+              onMouseLeave={() => setHoveredBrands(false)}
+            >
+              brands
+            </span>
+            <span style={{ color: '#999' }}> </span>
+            <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', color: '#1a1a1a' }}>a spine</span>
+            <span style={{ color: '#999' }}> and </span>
+            <span 
+              style={{ 
+                color: '#1a1a1a', 
+                fontWeight: 500,
+                display: 'inline-block',
+                transform: hoveredProducts ? 'translateY(-2px)' : 'translateY(0)',
+                transition: 'transform 0.2s ease',
+                cursor: 'pointer'
+              }}
+              onMouseEnter={() => setHoveredProducts(true)}
+              onMouseLeave={() => setHoveredProducts(false)}
+            >
+              products
+            </span>
+            <span style={{ color: '#999' }}> </span>
+            <span style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', color: '#1a1a1a' }}>a soul.</span>
+          </h1>
+
+          {/* Subtitle */}
+          <p style={{ fontSize: '15px', color: '#666', maxWidth: '500px', margin: '0 auto', lineHeight: 1.6 }}>
+            Currently rebuilding my portfolio to better reflect where I'm heading. <a href="#work" style={{ color: '#1a1a1a', textDecoration: 'underline' }}>See my work</a>
+          </p>
         </div>
       </section>
 
-      {/* Projects Section */}
-      <section className="py-20 px-6 border-t border-stone-200">
-        <div className="max-w-7xl mx-auto">
-          <h3 className="text-sm tracking-widest text-stone-500 mb-16">SELECTED WORK</h3>
-          <div className="space-y-1">
-            {projects.map((project, index) => (
-              <div
+      {/* Projects Grid */}
+      <section id="work" style={{ padding: '0 40px 120px' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(2, 1fr)', 
+            gap: '24px'
+          }}>
+            {projects.map((project) => (
+              <a
                 key={project.id}
-                className="border-t border-stone-200 py-8 cursor-pointer transition-all duration-300 hover:bg-stone-100"
+                href="#"
+                style={{ textDecoration: 'none', color: 'inherit' }}
                 onMouseEnter={() => setHoveredProject(project.id)}
                 onMouseLeave={() => setHoveredProject(null)}
               >
-                <div className="flex justify-between items-center gap-8">
-                  <div className="flex-1">
-                    <h4 className="text-4xl font-light tracking-tight mb-3 transition-transform duration-300"
-                        style={{ transform: hoveredProject === project.id ? 'translateX(8px)' : 'translateX(0)' }}>
-                      {project.title}
-                    </h4>
-                    <p className={`text-stone-600 text-sm transition-opacity duration-300 ${
-                      hoveredProject === project.id ? 'opacity-100' : 'opacity-0'
-                    }`}>
-                      {project.description}
-                    </p>
-                  </div>
-                  
-                  {/* Key Visual with Parallax - BIGGER */}
-                  <div className="w-96 h-56 overflow-hidden bg-stone-200 relative">
-                    <div 
-                      className="w-full h-full bg-cover bg-center transition-all duration-700"
-                      style={{ 
-                        backgroundImage: `url(${project.image})`,
-                        transform: hoveredProject === project.id 
-                          ? `scale(1.1) translateY(${scrollY * 0.05}px)` 
-                          : `scale(1) translateY(${scrollY * 0.05}px)`
-                      }}
-                    >
-                      <div 
-                        className="absolute inset-0 transition-opacity duration-500"
-                        style={{
-                          opacity: hoveredProject === project.id ? 1 : 0,
-                          backgroundImage: hoveredProject === project.id 
-                            ? `url(${project.image})` 
-                            : 'none',
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center',
-                          imageRendering: hoveredProject === project.id ? 'pixelated' : 'auto'
-                        }}
-                      />
-                    </div>
-                  </div>
-                  
-                  <div className="text-right w-32">
-                    <p className="text-sm text-stone-600 mb-1">{project.category}</p>
-                    <p className="text-xs text-stone-400">{project.year}</p>
-                  </div>
-                  <div className={`w-8 h-8 flex items-center justify-center transition-transform duration-300 ${
-                    hoveredProject === project.id ? 'translate-x-2' : ''
-                  }`}>
-                    <span className="text-2xl">→</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive About Section with Image Grid */}
-      <section className="py-32 px-6 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <h3 className="text-sm tracking-widest text-stone-500 mb-16">ABOUT</h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-16">
-            {/* Grid Item 1 */}
-            <div className="group relative aspect-square overflow-hidden bg-stone-200 cursor-pointer">
-              <img 
-                src="https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?w=800&q=80"
-                alt="Research"
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center p-8">
-                <div className="text-center transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                  <div className="text-4xl mb-4">🔍</div>
-                  <h4 className="text-white text-2xl font-light mb-3">User Research</h4>
-                  <p className="text-white/80 text-sm font-light">Understanding people to create meaningful solutions</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Grid Item 2 */}
-            <div className="group relative aspect-square overflow-hidden bg-stone-200 cursor-pointer">
-              <img 
-                src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80"
-                alt="Design"
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center p-8">
-                <div className="text-center transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                  <div className="text-4xl mb-4">✨</div>
-                  <h4 className="text-white text-2xl font-light mb-3">Interface Design</h4>
-                  <p className="text-white/80 text-sm font-light">Crafting beautiful, intuitive experiences</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Grid Item 3 */}
-            <div className="group relative aspect-square overflow-hidden bg-stone-200 cursor-pointer">
-              <img 
-                src="https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=800&q=80"
-                alt="Strategy"
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center p-8">
-                <div className="text-center transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                  <div className="text-4xl mb-4">🎯</div>
-                  <h4 className="text-white text-2xl font-light mb-3">Brand Strategy</h4>
-                  <p className="text-white/80 text-sm font-light">Building identities that resonate</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Grid Item 4 */}
-            <div className="group relative aspect-square overflow-hidden bg-stone-200 cursor-pointer">
-              <img 
-                src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80"
-                alt="Prototyping"
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center p-8">
-                <div className="text-center transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                  <div className="text-4xl mb-4">⚡</div>
-                  <h4 className="text-white text-2xl font-light mb-3">Prototyping</h4>
-                  <p className="text-white/80 text-sm font-light">Bringing ideas to life quickly</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Grid Item 5 */}
-            <div className="group relative aspect-square overflow-hidden bg-stone-200 cursor-pointer">
-              <img 
-                src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&q=80"
-                alt="Systems"
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center p-8">
-                <div className="text-center transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                  <div className="text-4xl mb-4">🔧</div>
-                  <h4 className="text-white text-2xl font-light mb-3">Design Systems</h4>
-                  <p className="text-white/80 text-sm font-light">Creating scalable, consistent frameworks</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Grid Item 6 */}
-            <div className="group relative aspect-square overflow-hidden bg-stone-200 cursor-pointer">
-              <img 
-                src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80"
-                alt="Testing"
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center p-8">
-                <div className="text-center transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                  <div className="text-4xl mb-4">📊</div>
-                  <h4 className="text-white text-2xl font-light mb-3">User Testing</h4>
-                  <p className="text-white/80 text-sm font-light">Validating designs with real feedback</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Bio Text Below Grid */}
-          <div className="max-w-4xl mx-auto text-center">
-            <p className="text-2xl md:text-3xl font-light leading-relaxed mb-8">
-              I'm a product designer who believes in the power of thoughtful design 
-              to solve complex problems and create meaningful experiences.
-            </p>
-            <p className="text-stone-600 leading-relaxed">
-              With a background in both digital product design and brand identity, 
-              I bring a holistic approach to every project. My process is rooted in 
-              research, iteration, and collaboration.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Recommendations Section */}
-      <section className="py-32 px-6 border-t border-stone-200 bg-stone-50">
-        <div className="max-w-7xl mx-auto">
-          <h3 className="text-sm tracking-widest text-stone-500 mb-16">RECOMMENDATIONS</h3>
-          <div className="flex gap-8 overflow-x-auto">
-            {recommendations.map((rec, index) => (
-              <div 
-                key={index} 
-                className="group bg-stone-100 overflow-hidden flex-shrink-0 w-full md:w-1/2"
-                onMouseEnter={() => setHoveredRec(index)}
-                onMouseLeave={() => setHoveredRec(null)}
-              >
-                {/* Image Container with Slide Effect */}
-                <div className="relative h-64 overflow-hidden">
-                  <div 
-                    className="absolute inset-0 transition-transform duration-700 ease-out"
-                    style={{
-                      transform: hoveredRec === index ? 'translateX(-100%)' : 'translateX(0)'
-                    }}
-                  >
+                <div style={{ 
+                  backgroundColor: '#fff',
+                  borderRadius: '8px',
+                  overflow: 'hidden',
+                  transition: 'transform 0.3s ease',
+                  transform: hoveredProject === project.id ? 'translateY(-4px)' : 'translateY(0)',
+                  height: '100%'
+                }}>
+                  <div style={{ aspectRatio: '1/1', overflow: 'hidden' }}>
                     <img 
-                      src={rec.image} 
-                      alt={rec.name}
-                      className="w-full h-full object-cover grayscale"
+                      src={project.image}
+                      alt={project.title}
+                      style={{ 
+                        width: '100%', 
+                        height: '100%', 
+                        objectFit: 'cover',
+                        transition: 'transform 0.6s ease',
+                        transform: hoveredProject === project.id ? 'scale(1.03)' : 'scale(1)'
+                      }}
                     />
                   </div>
-                  
-                  <div 
-                    className="absolute inset-0 bg-black flex items-center justify-center transition-transform duration-700 ease-out"
-                    style={{
-                      transform: hoveredRec === index ? 'translateX(0)' : 'translateX(100%)'
-                    }}
-                  >
-                    <span className="text-white text-6xl font-light tracking-wider">
-                      {rec.logo}
-                    </span>
+                  <div style={{ padding: '20px 24px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h3 style={{ fontSize: '16px', fontWeight: 500, margin: 0 }}>{project.title}</h3>
+                      <span style={{ fontSize: '14px', color: '#999' }}>→</span>
+                    </div>
+                    <p style={{ fontSize: '14px', color: '#666', margin: '8px 0 0', lineHeight: 1.5 }}>{project.description}</p>
                   </div>
                 </div>
-
-                {/* Text Content */}
-                <div className="p-8 bg-white">
-                  <p className="text-sm font-light leading-relaxed mb-6 text-stone-700">
-                    "{rec.text}"
-                  </p>
-                  <div>
-                    <p className="font-light text-base">{rec.name}</p>
-                    <p className="text-xs text-stone-500 mt-1">{rec.role}</p>
-                  </div>
-                </div>
-              </div>
+              </a>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Contact Section */}
-      <section className="py-32 px-6 bg-black text-white">
-        <div className="max-w-7xl mx-auto text-center">
-          <h3 className="text-6xl md:text-7xl font-light tracking-tight mb-8">
-            Let's create<br />something together
-          </h3>
-          <p className="text-stone-400 mb-12 text-lg">
-            Currently available for select projects
-          </p>
-          <a 
-            href="mailto:sheena@example.com"
-            className="inline-block border border-white px-12 py-4 text-sm tracking-widest hover:bg-white hover:text-black transition-all duration-300"
-          >
-            GET IN TOUCH
-          </a>
+      {/* About Section - Inverted colors */}
+      <section style={{ padding: '80px 40px', backgroundColor: '#1a1a1a' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '80px', alignItems: 'center' }}>
+          
+          {/* Text */}
+          <div>
+            <p style={{ fontSize: '13px', color: '#666', marginBottom: '24px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>About</p>
+            <p style={{ fontSize: '24px', fontWeight: 400, lineHeight: 1.5, marginBottom: '24px', color: '#fafaf8' }}>
+              Product Designer with a mature craft, developed through years as an Art Director and sustained through continuous hands-on work.
+            </p>
+            <p style={{ fontSize: '15px', color: '#999', lineHeight: 1.6, marginBottom: '24px' }}>
+              Cross-cultural, and strategic by default. 💬 Bilingual in French & English.
+            </p>
+            <p style={{ fontSize: '15px', color: '#999', lineHeight: 1.6, marginBottom: '32px' }}>
+              Based in Paris, with an expertise in craft, and a real interest in sociology and psychology. I use both to shape clear, thoughtful digital experiences with logic and intention.
+            </p>
+            <a 
+              href="https://www.linkedin.com/in/sheena-maucuer/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ 
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '14px',
+                color: '#fafaf8',
+                textDecoration: 'none',
+                padding: '12px 20px',
+                border: '1px solid rgba(255,255,255,0.2)',
+                borderRadius: '6px',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => { e.target.style.backgroundColor = '#fafaf8'; e.target.style.color = '#1a1a1a'; }}
+              onMouseLeave={(e) => { e.target.style.backgroundColor = 'transparent'; e.target.style.color = '#fafaf8'; }}
+            >
+              LinkedIn
+              <span>↗</span>
+            </a>
+          </div>
+
+          {/* Photo */}
+          <div>
+            <img 
+              src="https://zqylzexzmawtzyugrits.supabase.co/storage/v1/object/public/portfolio-img/linkedin-sheena-maucuer-linkedin-product-design-photo.jpg"
+              alt="Sheena Maucuer"
+              style={{ 
+                width: '100%', 
+                aspectRatio: '1/1',
+                objectFit: 'cover',
+                borderRadius: '8px'
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Parallax Image Section */}
+      <section style={{ 
+        height: '80px', 
+        overflow: 'hidden',
+        position: 'relative'
+      }}>
+        <div style={{
+          position: 'absolute',
+          top: '-50%',
+          left: 0,
+          right: 0,
+          height: '200%',
+          backgroundImage: 'url(https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1920&q=80)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed'
+        }} />
+      </section>
+
+      {/* Testimonials Section */}
+      <section style={{ padding: '80px 40px', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <p style={{ fontSize: '13px', color: '#999', marginBottom: '48px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Testimonials</p>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '48px' }}>
+            {/* Testimonial 1 */}
+            <div>
+              {/* Image with slide effect - full width 16:9 */}
+              <div 
+                style={{ 
+                  width: '100%', 
+                  aspectRatio: '16/9',
+                  borderRadius: '8px', 
+                  overflow: 'hidden', 
+                  marginBottom: '24px',
+                  position: 'relative',
+                  cursor: 'pointer'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.querySelector('.img1').style.transform = 'translateX(-100%)';
+                  e.currentTarget.querySelector('.img2').style.transform = 'translateX(0)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.querySelector('.img1').style.transform = 'translateX(0)';
+                  e.currentTarget.querySelector('.img2').style.transform = 'translateX(100%)';
+                }}
+              >
+                <img 
+                  className="img1"
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80"
+                  alt="Guillaume-Ulrich Chifflot"
+                  style={{ 
+                    width: '100%', 
+                    height: '100%', 
+                    objectFit: 'cover',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    transition: 'transform 0.4s ease'
+                  }}
+                />
+                <img 
+                  className="img2"
+                  src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=800&q=80"
+                  alt="Guillaume-Ulrich Chifflot"
+                  style={{ 
+                    width: '100%', 
+                    height: '100%', 
+                    objectFit: 'cover',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    transform: 'translateX(100%)',
+                    transition: 'transform 0.4s ease'
+                  }}
+                />
+              </div>
+              
+              <p style={{ fontSize: '14px', fontWeight: 500, marginBottom: '4px' }}>Guillaume-Ulrich Chifflot</p>
+              <p style={{ fontSize: '13px', color: '#999', marginBottom: '16px' }}>Creative Director at W Conran Design (ex W&Cie)</p>
+              <p style={{ fontSize: '15px', color: '#444', lineHeight: 1.7 }}>
+                "I worked with Sheena for more than a year, either on advertising and branding projects, and I must say, as a Creative Director, that she's the kind of creative that really gives hope for our industries. She's passionate and full of ideas, and constantly progresses in her Art Direction skills. She has an open mind and can seize creative opportunities, follow and endure the sometime complex evolution of clients' demand, and when faced with difficulties, she has always kept going, finding new ideas or solutions and worked hand in hand with the account peoples to produce something we could be proud of. She's a team player, and brings a very positive and shiny mood to the process. What more can a CD ask?!"
+              </p>
+            </div>
+
+            {/* Testimonial 2 */}
+            <div>
+              {/* Image with slide effect - full width 16:9 */}
+              <div 
+                style={{ 
+                  width: '100%', 
+                  aspectRatio: '16/9',
+                  borderRadius: '8px', 
+                  overflow: 'hidden', 
+                  marginBottom: '24px',
+                  position: 'relative',
+                  cursor: 'pointer'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.querySelector('.img1').style.transform = 'translateX(-100%)';
+                  e.currentTarget.querySelector('.img2').style.transform = 'translateX(0)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.querySelector('.img1').style.transform = 'translateX(0)';
+                  e.currentTarget.querySelector('.img2').style.transform = 'translateX(100%)';
+                }}
+              >
+                <img 
+                  className="img1"
+                  src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=800&q=80"
+                  alt="Luc Wise"
+                  style={{ 
+                    width: '100%', 
+                    height: '100%', 
+                    objectFit: 'cover',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    transition: 'transform 0.4s ease'
+                  }}
+                />
+                <img 
+                  className="img2"
+                  src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=800&q=80"
+                  alt="Luc Wise"
+                  style={{ 
+                    width: '100%', 
+                    height: '100%', 
+                    objectFit: 'cover',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    transform: 'translateX(100%)',
+                    transition: 'transform 0.4s ease'
+                  }}
+                />
+              </div>
+              
+              <p style={{ fontSize: '14px', fontWeight: 500, marginBottom: '4px' }}>Luc Wise</p>
+              <p style={{ fontSize: '13px', color: '#999', marginBottom: '16px' }}>Founder and CEO: The Good Company, The Good Design</p>
+              <p style={{ fontSize: '15px', color: '#444', lineHeight: 1.7 }}>
+                "I had the opportunity to work with Sheena on many branding and advertising projects. Sheena is a very talented individual who has an excellent eye and skillset when it comes to design. She always showed proactivity and a sincere, solid passion for all aspects of brand and product design. I will always remember that in our first ever meeting / interview Sheena arrived with not 1 but 2 books of her work. Both were beautifully crafted and presented. This is just one example of her passion, her drive and her desire to do her best to constantly improve and widen her skillset. I warmly recommend Sheena to all professionals looking for talent in the world of design."
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="py-12 px-6 bg-black text-white border-t border-stone-800">
-        <div className="max-w-7xl mx-auto flex justify-between items-center text-sm text-stone-400">
-          <p>© 2024 Sheena Maucuer</p>
-          <div className="flex gap-8">
-            <a href="#" className="hover:text-white transition-colors">LinkedIn</a>
-            <a href="#" className="hover:text-white transition-colors">Instagram</a>
-            <a href="#" className="hover:text-white transition-colors">Dribbble</a>
-          </div>
+      <footer style={{ padding: '40px', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <p style={{ fontSize: '13px', color: '#999' }}>
+            Built with care. Click to copy: <span style={{ color: '#1a1a1a' }}>hi.sheenamau@gmail.com</span>
+          </p>
+          <p style={{ fontSize: '13px', color: '#999' }}>©Sheena 2024</p>
         </div>
       </footer>
     </div>
